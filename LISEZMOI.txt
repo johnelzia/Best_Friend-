@@ -1,0 +1,49 @@
+BEST FRIEND - VERSION TESTEURS
+==============================
+
+Ce dossier contient tout pour mettre Best friend en ligne, gratuitement, avec l'IA Gemini.
+
+Contenu :
+- public/        l'appli (page, icône, mode hors ligne)
+- netlify/       le petit serveur qui garde ta clé Gemini secrète et limite les corrections
+- netlify.toml   réglages pour Netlify (tu n'as rien à modifier)
+- package.json   liste de ce dont le serveur a besoin (tu n'as rien à modifier)
+
+ÉTAPES (dans cet ordre)
+
+1) Créer ta clé Gemini (gratuite)
+   - Va sur aistudio.google.com et connecte-toi avec ton compte Google.
+   - Cherche « Get API key » puis crée une clé. Copie-la quelque part de sûr.
+   - Ne la montre à personne et ne l'écris jamais dans un fichier du dossier.
+   - Si Google te demande une carte bancaire, arrête-toi et dis-le moi.
+
+2) Mettre le dossier sur GitHub
+   - Crée un compte sur github.com (gratuit) si tu n'en as pas.
+   - Crée un nouveau dépôt (repository), en privé, par exemple « best-friend ».
+   - Sur la page du dépôt : « Add file » puis « Upload files ».
+   - Glisse TOUT le contenu de ce dossier (public, netlify, netlify.toml, package.json), puis « Commit changes ».
+
+3) Relier Netlify
+   - Sur app.netlify.com : « Add new project » puis « Import an existing project » puis GitHub.
+   - Choisis le dépôt « best-friend ». Ne change aucun réglage. Clique « Deploy ».
+
+4) Ajouter la clé Gemini dans Netlify
+   - Dans ton projet Netlify : « Project configuration » puis « Environment variables ».
+   - Ajoute une variable nommée GEMINI_API_KEY et colle ta clé comme valeur.
+   - Réglages facultatifs : DAILY_LIMIT (corrections par jour et par personne, 20 par défaut)
+     et GLOBAL_DAILY_LIMIT (total par jour pour tout le monde, 250 par défaut).
+   - Relance un déploiement : « Deploys » puis « Trigger deploy ».
+
+5) Tester
+   - Ouvre l'adresse de ton site (se termine par .netlify.app).
+   - Écris « hello » dans Discuter : une correction doit apparaître.
+   - Réglages : tu vois « corrections gratuites restantes ».
+
+IMPORTANT : regarde tes vraies limites gratuites
+   - Va sur aistudio.google.com/rate-limit : tu y vois combien de demandes par jour Google te donne
+     pour le modèle utilisé (gemini-3.5-flash-lite par défaut).
+   - Mets GLOBAL_DAILY_LIMIT un peu en dessous de ce nombre, et DAILY_LIMIT à ce nombre divisé
+     par le nombre de testeurs. Exemple : 200 par jour et 10 testeurs = DAILY_LIMIT 20.
+
+Si le modèle Gemini change de nom un jour, ajoute la variable GEMINI_MODEL avec le nouveau nom
+(visible dans Google AI Studio). Par défaut : gemini-3.5-flash-lite.
