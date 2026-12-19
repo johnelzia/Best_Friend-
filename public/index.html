@@ -314,7 +314,8 @@ nav.tabs{box-shadow:0 -8px 20px -18px rgba(30,40,90,.6)}
 @media (prefers-reduced-motion:no-preference){@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--sec) 28%,transparent)}}}
 html,body{overflow-x:hidden}
 .screen{overflow-x:hidden}
-.shell,.screen>*,.card,.hero,.tile,.stat,.item,.sheet,.row>*,.khead,.kt,.t{min-width:0;max-width:100%}
+.shell{min-width:0}
+.screen>*,.card,.hero,.tile,.stat,.item,.sheet,.row>*,.khead,.kt,.t{min-width:0;max-width:100%}
 h1,h2,h3,p,.eyebrow,.card,.hero,.tile b,.tile span,.stat span,.kt,.kt b,.btn,.chip,.note,.toast,.status,.empty,.sheet,.pair,.badge2,.sechead{overflow-wrap:anywhere;word-break:normal}
 .btn{white-space:normal;line-height:1.25;text-align:center;max-width:100%}
 .ring .num{white-space:nowrap;line-height:1;font-size:30px;padding:0 14px}
@@ -337,6 +338,70 @@ img,svg,video,canvas{max-width:100%}
 textarea,input,select{max-width:100%}
 .hist summary .t,.hw .t,.sessionitem .t{overflow-wrap:anywhere}
 .toast{overflow-wrap:anywhere}
+
+/* ===== v19 : s'adapte à tous les écrans (téléphone, tablette, ordinateur) ===== */
+.shell{max-width:560px}
+@media (min-width:720px){
+  .shell{max-width:900px}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .tile.wide{grid-column:1/-1}
+  .badges{grid-template-columns:repeat(3,1fr)}
+  .screen:not(.chat)>.appbar~.row{align-items:stretch}
+  .screen{padding-top:18px}
+  h1{font-size:34px}
+}
+@media (min-width:1100px){
+  body{padding-left:24px;padding-right:24px}
+  .shell{max-width:1360px;flex-direction:column;gap:0;padding:0 0 14px}
+  nav.tabs{order:-1;flex:none;width:100%;max-width:1020px;margin:12px auto 0;position:sticky;top:12px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 30px -24px rgba(30,40,90,.6)}
+  nav.tabs button{flex-direction:row;justify-content:center;gap:10px;font-size:15px;padding:10px 12px;min-height:48px;text-align:center}
+  nav.tabs button span{overflow:visible;white-space:normal}
+  .screen{padding:16px 0 28px}
+  .screen:not(.chat)>*{width:100%;max-width:1020px;margin-left:auto;margin-right:auto}
+  .screen.chat>*{width:100%;max-width:900px;margin-left:auto;margin-right:auto}
+  .toast{bottom:28px}
+  .hero{padding:28px 28px 30px}
+  .hero h1{font-size:38px}
+}
+@media (min-width:1500px){ .shell{max-width:1480px} .screen:not(.chat)>*{max-width:1120px} nav.tabs{max-width:1120px} }
+
+/* ===== v20 : les boutons ressemblent à des boutons ; le logo n'est plus cliquable ===== */
+.logomark{line-height:0;flex:none;pointer-events:none;user-select:none}
+.btn.soft,.btn.ghost,.btn.danger{background:var(--surface);color:var(--ink);border:2px solid color-mix(in srgb,var(--sec) 38%,var(--line));box-shadow:0 3px 0 color-mix(in srgb,var(--sec) 16%,transparent)}
+.btn.soft:hover,.btn.ghost:hover{background:color-mix(in srgb,var(--sec) 8%,var(--surface));filter:none}
+.btn.soft:active,.btn.ghost:active{transform:translateY(2px);box-shadow:none}
+.slowbtn[aria-pressed="true"]{background:linear-gradient(135deg,var(--sec),var(--sec2));color:var(--on-sec);border-color:transparent}
+.seg{background:var(--surface);border:1px solid var(--line);padding:5px;gap:6px;border-radius:16px}
+.seg button{background:var(--surface);color:var(--ink);border:2px solid color-mix(in srgb,var(--sec) 32%,var(--line));border-radius:12px;box-shadow:0 2px 0 color-mix(in srgb,var(--sec) 14%,transparent);transition:transform .12s,background .12s}
+.seg button:not([aria-pressed="true"]):not([aria-selected="true"]):hover{background:color-mix(in srgb,var(--sec) 9%,var(--surface))}
+.seg button:active{transform:translateY(2px);box-shadow:none}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{color:var(--on-sec);border-color:transparent;box-shadow:0 6px 12px -8px color-mix(in srgb,var(--sec) 90%,#000)}
+.seg button{white-space:nowrap;overflow-wrap:normal}
+.seg button[aria-pressed="true"] .dot{background:#fff}
+
+/* ===== v21 : porte d'entrée avec code d'accès ===== */
+body.gated{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:100;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:linear-gradient(160deg,#2B45B8 0%,#1D3190 55%,#1470B5 100%);
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.gate::before{content:"";position:fixed;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+.gate::after{content:"";position:fixed;left:-70px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.gcard{position:relative;z-index:1;min-width:0;width:100%;max-width:440px;background:var(--surface);color:var(--ink);border-radius:28px;padding:28px 24px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:0 30px 60px -30px rgba(5,10,50,.7)}
+.glogo{line-height:0}
+.glogo .logo{border-radius:26%;box-shadow:0 10px 24px -10px rgba(10,36,120,.5)}
+.gtitle{font-size:clamp(28px,8vw,36px);color:var(--c-home)}
+.gpitch{margin:0;color:var(--muted);font-size:16px;overflow-wrap:anywhere}
+.gpoints{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gpoints li{background:color-mix(in srgb,var(--c-home) 10%,var(--surface));color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.gform{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:4px}
+.glabel{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gfield{display:flex;gap:8px;align-items:stretch}
+.ginput{flex:1;min-width:0;border:2px solid color-mix(in srgb,var(--c-home) 35%,var(--line));border-radius:14px;padding:13px 14px;font-size:17px;background:var(--surface);color:var(--ink)}
+.ginput:focus{outline:none;border-color:var(--c-home);box-shadow:0 0 0 4px color-mix(in srgb,var(--c-home) 18%,transparent)}
+.geye{flex:none;border:2px solid color-mix(in srgb,var(--c-home) 35%,var(--line));background:var(--surface);color:var(--ink);border-radius:14px;padding:0 14px;font-weight:700;cursor:pointer}
+.gmsg{min-height:20px;font-size:14px;font-weight:700;color:var(--bad)}
+.gbtn{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--c-home),var(--c-home2));box-shadow:0 10px 18px -12px rgba(20,40,160,.9);min-height:52px}
+.gbtn:disabled{opacity:.65;cursor:not-allowed}
+.gfoot{margin:2px 0 0;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -715,9 +780,10 @@ function geminiSample(){
     opts=opts||{};
     const messages=typeof input==="string"?[{role:"user",content:input}]:input;
     const images=[]; for(const b of (opts.images||[])) images.push({mime:b.type||"image/jpeg",data:await blobB64(b)});
-    let res; try{ res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:deviceId(),messages,images,json:!!asJson})}); }catch(e){ throw {code:"network"}; }
+    let res; try{ res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-access":accessProof},body:JSON.stringify({device:deviceId(),messages,images,json:!!asJson})}); }catch(e){ throw {code:"network"}; }
     let j=null; try{ j=await res.json(); }catch(e){}
     if(j&&typeof j.remaining==="number"){ aiLeft=j.remaining; if(typeof j.limit==="number") aiLimit=j.limit; }
+    if(res.status===401){ try{ sessionStorage.removeItem("bf.gate"); }catch(e){} location.reload(); throw {code:"locked"}; }
     if(!res.ok){
       const e=j&&j.error, code=e==="daily_limit"?"daily_limit":(res.status===429||res.status===503)?"rate_limited":(res.status===404?"not_deployed":"error");
       if(code==="daily_limit") aiLeft=0;
@@ -760,7 +826,7 @@ function backFn(){
   return ()=>go("home");
 }
 function backBtn(){ const f=backFn(); if(!f) return null; const b=h("button",{class:"backbtn",type:"button",id:"backbtn","aria-label":"Retour",onclick:f}); b.innerHTML=ICON.back; b.append(h("span",{text:"Retour"})); return b; }
-function appbar(){ return h("div",{class:"appbar"},h("div",{class:"row tight",style:"flex-wrap:nowrap;gap:10px;align-items:center"},backBtn(),h("button",{class:"logobtn",type:"button","aria-label":"Best friend, accueil",onclick:()=>go("home")},logoImg(44))),
+function appbar(){ return h("div",{class:"appbar"},h("div",{class:"row tight",style:"flex-wrap:nowrap;gap:10px;align-items:center"},backBtn(),h("div",{class:"logomark"},logoImg(44))),
   (()=>{ const b=h("button",{class:"iconbtn",type:"button",id:"gearbtn","aria-label":"Réglages",onclick:()=>go("settings")}); b.innerHTML=ICON.gear; return b; })()); }
 const TABC={home:"var(--c-home)",chat:"var(--c-chat)",words:"var(--c-words)",errors:"var(--c-errors)",add:"var(--c-add)"};
 function renderTabs(){
@@ -1061,13 +1127,13 @@ function renderWords(){
   $screen.append(h("button",{class:"btn soft",type:"button",id:"gotoreview",onclick:()=>{ui.review=null;go("review");}},"Réviser mes mots ("+dueWords().length+" à revoir)"));
   const P=[["day","Jour"],["week","Semaine"],["month","Mois"],["year","Année"]];
   const seg=h("div",{class:"seg",role:"group","aria-label":"Période"});
-  for(const [k,l] of P) seg.append(h("button",{type:"button","aria-pressed":ui.period===k,onclick:()=>{ui.period=k;render();}},l));
+  for(const [k,l] of P) seg.append(h("button",{type:"button","aria-pressed":String(ui.period===k),onclick:()=>{ui.period=k;render();}},l));
   const from=periodStart(ui.period), map=usage(from);
   const used=S.words.filter(w=>map.has(w.id)), unused=S.words.filter(w=>!map.has(w.id));
   const range=ui.period==="day"?"Aujourd'hui, "+fmtShort(Date.now()):"Du "+fmtShort(from)+" au "+fmtShort(Date.now());
   const sub=h("div",{class:"seg",role:"group","aria-label":"Type de mots"},
-    h("button",{type:"button","aria-pressed":ui.wtab==="used",onclick:()=>{ui.wtab="used";render();}},h("span",{class:"dot ok"}),"Utilisés ("+used.length+")"),
-    h("button",{type:"button","aria-pressed":ui.wtab==="unused",onclick:()=>{ui.wtab="unused";render();}},h("span",{class:"dot bad"}),"Pas encore ("+unused.length+")"));
+    h("button",{type:"button","aria-pressed":String(ui.wtab==="used"),onclick:()=>{ui.wtab="used";render();}},h("span",{class:"dot ok"}),"Utilisés ("+used.length+")"),
+    h("button",{type:"button","aria-pressed":String(ui.wtab==="unused"),onclick:()=>{ui.wtab="unused";render();}},h("span",{class:"dot bad"}),"Pas encore ("+unused.length+")"));
   $screen.append(seg,h("div",{class:"muted small",text:range}),sub);
   if(ui.wtab==="used"){
     if(!used.length) $screen.append(h("div",{class:"card muted",text:"Aucun mot utilisé sur cette période. Lance une discussion et place tes mots."}));
@@ -2197,8 +2263,62 @@ function wireDictation(){
 
 /* ---------- icône de l'appli ---------- */
 try{ for(const rel of ["icon","apple-touch-icon"]){ const l=document.createElement("link"); l.rel=rel; l.href=LOGO; document.head.append(l); } }catch(e){}
+
+/* ---------- porte d'entrée : code d'accès (site public seulement) ---------- */
+/* Le code n'est écrit nulle part. On garde seulement une « empreinte » : impossible de retrouver la phrase en lisant le fichier. */
+const GATE_SALT="best-friend-v1", GATE_ITER=150000, GATE_VERIFIER="af020195bed0ce96b0939cfb110aea20e721bbe244342e9ad865234ef7075fbb";
+const NEEDS_GATE=HOSTED&&!(window.claude&&window.claude.use);
+let accessProof="";
+const normCode=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const toHex=buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+async function sha256Hex(t){ return toHex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t))); }
+async function proofOf(code){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(normCode(code)),"PBKDF2",false,["deriveBits"]);
+  return toHex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(GATE_SALT),iterations:GATE_ITER},key,256));
+}
+async function gateStored(){
+  try{ const p=sessionStorage.getItem("bf.gate")||""; if(p&&await sha256Hex(p)===GATE_VERIFIER){ accessProof=p; return true; } }catch(e){}
+  return false;
+}
+function showGate(){
+  return new Promise(resolve=>{
+    const canCrypto=!!(window.crypto&&crypto.subtle);
+    const msg=h("div",{class:"gmsg",role:"alert",text:canCrypto?"":"Ce navigateur ne peut pas vérifier le code. Ouvre le lien dans Chrome, Edge ou Safari."});
+    const inp=h("input",{class:"ginput",id:"gatecode",type:"password",autocomplete:"off",autocapitalize:"off",spellcheck:"false","aria-label":"Code d'accès",placeholder:"Écris le code d'accès"});
+    const eye=h("button",{class:"geye",type:"button","aria-label":"Voir le code",onclick:()=>{ const v=inp.type==="password"; inp.type=v?"text":"password"; eye.textContent=v?"Cacher":"Voir"; inp.focus(); }},"Voir");
+    const go=h("button",{class:"gbtn",type:"submit",id:"gatego"},"Entrer");
+    let fails=0, lock=false;
+    const form=h("form",{class:"gform",onsubmit:async e=>{
+      e.preventDefault(); if(lock||!canCrypto) return;
+      const v=inp.value; if(!normCode(v)){ msg.textContent="Écris le code d'accès pour entrer."; return; }
+      go.disabled=true; go.textContent="Vérification…"; msg.textContent="";
+      let ok=false, pr="";
+      try{ pr=await proofOf(v); ok=(await sha256Hex(pr))===GATE_VERIFIER; }catch(err){ msg.textContent="Vérification impossible sur ce navigateur."; go.disabled=false; go.textContent="Entrer"; return; }
+      if(ok){ accessProof=pr; try{ sessionStorage.setItem("bf.gate",pr); }catch(err){} ov.remove(); document.body.classList.remove("gated"); resolve(true); return; }
+      fails++; inp.value=""; inp.focus(); msg.textContent="Code incorrect. Vérifie et réessaie.";
+      if(fails>=4){ lock=true; let n=Math.min(60,10*(fails-3)); const tick=()=>{ go.textContent="Attends "+n+" s"; if(n--<=0){ lock=false; go.disabled=false; go.textContent="Entrer"; msg.textContent=""; } else setTimeout(tick,1000); }; tick(); }
+      else{ go.disabled=false; go.textContent="Entrer"; }
+    }},
+      h("label",{class:"glabel",for:"gatecode",text:"Code d'accès"}),
+      h("div",{class:"gfield"},inp,eye), msg, go);
+    const ov=h("div",{class:"gate",id:"gate"},
+      h("div",{class:"gcard"},
+        h("div",{class:"glogo"},logoImg(132)),
+        h("h1",{class:"gtitle",text:"Best friend"}),
+        h("p",{class:"gpitch",text:"Ton assistant personnel pour parler anglais avec tes propres mots."}),
+        h("ul",{class:"gpoints"},h("li",{text:"Ajoute ton propre vocabulaire"}),h("li",{text:"Discute à l'écrit ou à la voix"}),h("li",{text:"Reçois des corrections en français simple"})),
+        form,
+        h("p",{class:"gfoot",text:"Tu n'as pas de code ? Demande-le à la personne qui t'a partagé l'appli."})));
+    document.body.classList.add("gated"); document.body.append(ov);
+    setTimeout(()=>{ try{ inp.focus(); }catch(e){} },50);
+  });
+}
+async function startApp(){
+  if(NEEDS_GATE&&!(await gateStored())) await showGate();
+  init();
+}
 /* ---------- démarrage ---------- */
-(function init(){
+function init(){
   S.words.forEach(orient); recountAll(); save();
   const s=activeSession();
   if(s){
@@ -2224,7 +2344,8 @@ try{ for(const rel of ["icon","apple-touch-icon"]){ const l=document.createEleme
     if(dict) wireDictation();
     if(ui.tab==="chat") refreshChat();
   })();
-})();
+}
+startApp();
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){ window.addEventListener("load",function(){ navigator.serviceWorker.register("/sw.js").catch(function(){}); }); }</script>
 </body>
