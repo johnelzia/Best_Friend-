@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4B40A8">
+<meta name="theme-color" content="#2B45B8">
 <meta name="description" content="Best friend : ton assistant personnel pour parler anglais avec tes propres mots.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -14,11 +14,11 @@
 /* Layout: colonne de téléphone centrée. Chaque section a sa couleur vive (bandeau + boutons), fond neutre et clair. */
 :root{
   --bg:#EAEDF6; --surface:#FFFFFF; --ink:#16203D; --muted:#5A6684; --line:#DCE1EF;
-  --accent:#4B40A8; --on-accent:#FFFFFF;
-  --c-home:#4B40A8; --c-chat:#14A3B4; --c-words:#5E9E22; --c-errors:#D8443F; --c-add:#C27F10; --c-review:#D63F7C; --navy:#4B40A8;
-  --c-home2:#352C88; --c-chat2:#0C7F93; --c-words2:#468217; --c-errors2:#B02E35; --c-add2:#9E6205; --c-review2:#B02A63;
-  --ok:#157A3D; --ok-bg:#DDF3E5; --bad:#C42B2B; --bad-bg:#FCE4E4; --warn:#8F5F0A; --warn-bg:#FBEFD2;
-  --mark-bg:#C8F2D6; --mark-fg:#0D4A26; --overlay:rgba(10,16,32,.55);
+  --accent:#2B45B8; --on-accent:#FFFFFF;
+  --c-home:#2B45B8; --c-chat:#1E8FDC; --c-words:#2F6BDB; --c-errors:#4B5BD6; --c-add:#27A0CF; --c-review:#5A79E6; --navy:#2B45B8;
+  --c-home2:#1D3190; --c-chat2:#1470B5; --c-words2:#2352B3; --c-errors2:#3844AE; --c-add2:#1A7EA8; --c-review2:#4160C2;
+  --ok:#1B4FB3; --ok-bg:#DAE7FD; --bad:#34437C; --bad-bg:#E6EAF5; --warn:#1A6BB0; --warn-bg:#DDEDFB;
+  --mark-bg:#CBDEFF; --mark-fg:#0F2A6B; --overlay:rgba(10,16,32,.55);
   --soft:#E9ECF7;
   --display:'Plus Jakarta Sans','Trebuchet MS',system-ui,sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -26,16 +26,16 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0B1020; --surface:#151C33; --ink:#EEF2FF; --muted:#A3AECB; --line:#27304D; --soft:#1E2744;
-    --accent:#6F9BFF; --on-accent:#0A122E;
-    --ok:#62D68C; --ok-bg:#163223; --bad:#FF8C8C; --bad-bg:#3B1F24; --warn:#EDBB5B; --warn-bg:#352A10;
-    --mark-bg:#1F4D32; --mark-fg:#C9F5D8; --overlay:rgba(0,0,0,.7); color-scheme:dark;
+    --accent:#7FA8FF; --on-accent:#0A122E;
+    --ok:#8DB4FF; --ok-bg:#16284F; --bad:#AEB9E0; --bad-bg:#232B4A; --warn:#7FC0F5; --warn-bg:#14304A;
+    --mark-bg:#1E3E7A; --mark-fg:#D6E4FF; --overlay:rgba(0,0,0,.7); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0B1020; --surface:#151C33; --ink:#EEF2FF; --muted:#A3AECB; --line:#27304D; --soft:#1E2744;
-  --accent:#6F9BFF; --on-accent:#0A122E;
-  --ok:#62D68C; --ok-bg:#163223; --bad:#FF8C8C; --bad-bg:#3B1F24; --warn:#EDBB5B; --warn-bg:#352A10;
-  --mark-bg:#1F4D32; --mark-fg:#C9F5D8; --overlay:rgba(0,0,0,.7); color-scheme:dark;
+  --accent:#7FA8FF; --on-accent:#0A122E;
+  --ok:#8DB4FF; --ok-bg:#16284F; --bad:#AEB9E0; --bad-bg:#232B4A; --warn:#7FC0F5; --warn-bg:#14304A;
+  --mark-bg:#1E3E7A; --mark-fg:#D6E4FF; --overlay:rgba(0,0,0,.7); color-scheme:dark;
 }
 body{--sec:var(--c-home);--sec2:var(--c-home2);--on-sec:#fff;--accent:var(--sec)}
 body[data-sec="chat"]{--sec:var(--c-chat);--sec2:var(--c-chat2)}
@@ -43,7 +43,7 @@ body[data-sec="words"]{--sec:var(--c-words);--sec2:var(--c-words2)}
 body[data-sec="errors"]{--sec:var(--c-errors);--sec2:var(--c-errors2)}
 body[data-sec="add"]{--sec:var(--c-add);--sec2:var(--c-add2)}
 body[data-sec="review"]{--sec:var(--c-review);--sec2:var(--c-review2)}
-body[data-sec="settings"]{--sec:#5A6788;--sec2:#444F6E}
+body[data-sec="settings"]{--sec:#4F6290;--sec2:#3B4A70}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -308,6 +308,35 @@ nav.tabs{box-shadow:0 -8px 20px -18px rgba(30,40,90,.6)}
   @keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 22%,transparent)}}
   .stat{transition:transform .18s}.stat:hover{transform:translateY(-2px)}
 }
+
+/* ===== v18 : tout en bleu + le texte ne déborde jamais ===== */
+.round.mic.live{background:var(--sec);color:#fff;box-shadow:0 0 0 3px var(--sec2)}
+@media (prefers-reduced-motion:no-preference){@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--sec) 28%,transparent)}}}
+html,body{overflow-x:hidden}
+.screen{overflow-x:hidden}
+.shell,.screen>*,.card,.hero,.tile,.stat,.item,.sheet,.row>*,.khead,.kt,.t{min-width:0;max-width:100%}
+h1,h2,h3,p,.eyebrow,.card,.hero,.tile b,.tile span,.stat span,.kt,.kt b,.btn,.chip,.note,.toast,.status,.empty,.sheet,.pair,.badge2,.sechead{overflow-wrap:anywhere;word-break:normal}
+.btn{white-space:normal;line-height:1.25;text-align:center;max-width:100%}
+.ring .num{white-space:nowrap;line-height:1;font-size:30px;padding:0 14px}
+.ring .num.long{font-size:23px;padding:0 18px}
+.tile .tn{font-size:clamp(26px,8.6vw,38px)}
+.tile .tl b{font-size:clamp(10.5px,3vw,12px)}
+.stat b{font-size:clamp(20px,6.4vw,28px)}
+.bignum{font-size:clamp(40px,14vw,56px)}
+.sheet .big{font-size:clamp(40px,14vw,56px)}
+.bigword{font-size:clamp(26px,8.5vw,34px)}
+.hero h1{font-size:clamp(24px,7.6vw,32px)}
+h1{font-size:clamp(24px,7.6vw,30px)}
+.seg button{padding:10px 4px;font-size:clamp(12px,3.4vw,14px);min-width:0;overflow-wrap:anywhere}
+nav.tabs button{min-width:0;font-size:clamp(10.5px,3vw,12px)}
+nav.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>*{min-width:0}
+.pill{max-width:100%}
+.chip{max-width:100%}
+img,svg,video,canvas{max-width:100%}
+textarea,input,select{max-width:100%}
+.hist summary .t,.hw .t,.sessionitem .t{overflow-wrap:anywhere}
+.toast{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -738,7 +767,7 @@ function renderTabs(){
   const nav=document.getElementById("tabs"); nav.textContent="";
   for(const [id,label,ic] of TABS){
     const b=h("button",{type:"button",style:"--tabc:"+TABC[id],"aria-current":(ui.tab===id||(id==="words"&&ui.tab==="review")||(id==="home"&&(ui.tab==="report"||ui.tab==="settings")))?"page":null,onclick:()=>go(id)});
-    b.innerHTML=ICON[ic]; b.append(label); nav.append(b);
+    b.innerHTML=ICON[ic]; b.append(h("span",{text:label})); nav.append(b);
   }
 }
 function go(tab,opts){
@@ -784,7 +813,7 @@ function renderHome(){
     const C=2*Math.PI*52, off=C*(1-Math.min(1,usedN/total));
     const ring=h("div",{class:"ring"});
     ring.innerHTML='<svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><circle class="track" cx="64" cy="64" r="52" fill="none" stroke-width="12"/><circle class="bar" cx="64" cy="64" r="52" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-90 64 64)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>';
-    ring.append(h("div",{class:"num",text:pct+PC}));
+    ring.append(h("div",{class:"num"+(String(pct+PC).length>=4?" long":""),text:pct+PC}));
     const msg=tierMsg({used:usedN,total,pct});
     $screen.append(h("div",{class:"card ringwrap"},ring,h("div",null,h("div",{class:"eyebrow",text:"Aujourd'hui"}),h("h2",{text:usedN+" mot"+(usedN>1?"s":"")+" sur "+total}),h("p",{class:"muted small",style:"margin:6px 0 0",text:usedN?msg.t:"Tu n'as encore utilisé aucun mot aujourd'hui."}))));
     $screen.append(h("div",{class:"stats"},
@@ -900,7 +929,7 @@ function renderAddResult(){
   });
   const addBtn=h("button",{class:"btn",type:"button",onclick:()=>{
     const chosen=items.filter(x=>x.checked&&!x.dupe), n=addWords(chosen,{name:ui.add.name,source:ui.add.source});
-    ui.add={text:"",items:null,name:"",source:""}; toast(n+" mot"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+". Ils sont en rouge jusqu'à ce que tu les utilises."); go("words",{wtab:"unused"});
+    ui.add={text:"",items:null,name:"",source:""}; toast(n+" mot"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+". Ils restent en gris-bleu jusqu'à ce que tu les utilises."); go("words",{wtab:"unused"});
   }});
   const all=h("button",{class:"btn ghost sm",type:"button",onclick:()=>{const eligible=items.filter(x=>!x.dupe);const on=!eligible.every(x=>x.checked);eligible.forEach(x=>{x.checked=on;});renderAddResult();}},"Tout cocher / décocher");
   function upd(){ const n=items.filter(x=>x.checked&&!x.dupe).length; addBtn.textContent="Ajouter "+n+" mot"+(n>1?"s":""); addBtn.disabled=!n; }
@@ -1025,7 +1054,7 @@ async function importFile(file,inp){
 
 /* ---------- Mes mots ---------- */
 function renderWords(){
-  $screen.append(hero("Mes mots","Rouge : pas encore utilisé. Vert : utilisé."));
+  $screen.append(hero("Mes mots","Bleu vif : mot utilisé. Gris-bleu : pas encore utilisé."));
   if(!S.words.length){ $screen.append(emptyVocab()); return; }
   { const miss=S.words.filter(w=>!w.ex).length;
     if(miss) $screen.append(h("button",{class:"btn soft",type:"button",id:"fillex",disabled:!!ui.exBatch,onclick:()=>fillExamples()},ui.exBatch?"Claude écrit les phrases…":"Phrases d'exemple pour mes mots ("+miss+" sans exemple)")); }
@@ -1376,8 +1405,12 @@ function voiceScore(v){
   return sc;
 }
 function englishVoices(){ return ttsVoices.filter(v=>voiceScore(v)>=0).sort((a,b)=>voiceScore(b)-voiceScore(a)); }
+function isOffline(){ try{ return navigator.onLine===false; }catch(e){ return false; } }
 function enVoice(){
-  const list=englishVoices();
+  let list=englishVoices();
+  /* Sans internet, les voix « en ligne » (Google, Microsoft Natural) ne marchent pas : le navigateur
+     les remplace alors par une voix française. On ne garde donc que les voix installées sur l'appareil. */
+  if(isOffline()) list=list.filter(v=>v.localService);
   if(S.voiceName){ const mine=list.find(v=>v.name===S.voiceName); if(mine) return mine; }
   return list[0]||null;
 }
@@ -1390,12 +1423,13 @@ function voicesReady(){
   });
 }
 const NO_VOICE="Ton appareil n'a pas de voix anglaise, donc je ne lis pas le mot (il serait dit avec un accent français). Sur Android : Réglages, Langue, Synthèse vocale, Google, Installer les données vocales, English. Sur Windows (Edge) : Réglages, Heure et langue, Voix, Ajouter des voix, English.";
+const NO_VOICE_OFFLINE="Tu n'as pas internet, et ton appareil n'a pas de voix anglaise installée : je ne lis pas le mot, sinon il serait dit avec un accent français. Reconnecte-toi, ou installe une voix anglaise. Windows : Réglages, Heure et langue, Voix, Ajouter des voix, English.";
 async function speak(t,onend){
   try{
     const ss=speechSynthesis;
     await voicesReady();
     const v=enVoice();
-    if(!v){ toast(NO_VOICE); return; }
+    if(!v){ toast(isOffline()&&englishVoices().length?NO_VOICE_OFFLINE:NO_VOICE); return; }
     if(ss.speaking||ss.pending) ss.cancel();
     if(ss.paused) ss.resume();
     const u=new SpeechSynthesisUtterance(t); ttsRef=u;
@@ -1907,7 +1941,7 @@ function refreshChat(){
   ui.el.panel.textContent=""; ui.el.panel.hidden=!ui.panel;
   if(ui.panel){
     const usedW=S.words.filter(w=>st.ids.has(w.id)), rest=S.words.filter(w=>!st.ids.has(w.id));
-    if(!readonly&&rest.length) ui.el.panel.append(h("div",{class:"muted small",style:"flex-basis:100%",text:"Si un mot n'est pas reconnu, touche-le en rouge pour le compter comme utilisé."}));
+    if(!readonly&&rest.length) ui.el.panel.append(h("div",{class:"muted small",style:"flex-basis:100%",text:"Si un mot n'est pas reconnu, touche-le pour le compter comme utilisé."}));
     for(const w of usedW) ui.el.panel.append(h("span",{class:"chip ok",text:w.term}));
     for(const w of rest){
       if(readonly) ui.el.panel.append(h("span",{class:"chip bad",text:w.term}));
@@ -1991,7 +2025,7 @@ function markUsed(s,w){
 }
 function celebrate(){
   try{ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
-  const c=h("div",{class:"confetti","aria-hidden":"true"}), cols=["#4B40A8","#14A3B4","#5E9E22","#C27F10","#D63F7C","#D8443F"];
+  const c=h("div",{class:"confetti","aria-hidden":"true"}), cols=["#2B45B8","#1E8FDC","#2F6BDB","#27A0CF","#5A79E6","#9DB8FF"];
   for(let i=0;i<30;i++) c.append(h("i",{style:"left:"+Math.round(Math.random()*100)+"%;background:"+cols[i%6]+";animation-delay:"+(Math.random()*.4).toFixed(2)+"s;--dx:"+Math.round(Math.random()*140-70)+"px"}));
   document.body.append(c); setTimeout(()=>c.remove(),2800);
 }
