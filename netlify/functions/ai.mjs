@@ -1,5 +1,9 @@
 // Fonction serveur de Best friend : elle garde la clé Gemini secrète et limite les corrections par jour.
 import { getStore } from "@netlify/blobs";
+import { pbkdf2, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+
+const pbkdf2Async = promisify(pbkdf2);
 
 export const config = { path: "/api/ai" };
 
@@ -8,12 +12,28 @@ const json = (obj, status = 200) =>
 
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : d; };
 
+
+// Code d'accès : le serveur recalcule la « preuve » à partir du code secret (variable ACCESS_CODE dans Netlify).
+const normCode = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const proofCache = new Map();
+async function expectedProof(code) {
+  const n = normCode(code);
+  if (!proofCache.has(n)) proofCache.set(n, (await pbkdf2Async(n, "best-friend-v1", 150000, 32, "sha256")).toString("hex"));
+  return proofCache.get(n);
+}
+const sameText = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+
 export async function handle(req, deps) {
   const env = deps.env, store = deps.store, doFetch = deps.fetch;
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
   const origin = req.headers.get("origin");
   if (origin) { try { if (new URL(origin).host !== new URL(req.url).host) return json({ error: "forbidden" }, 403); } catch { return json({ error: "forbidden" }, 403); } }
+
+  if (env.ACCESS_CODE) {
+    const want = await expectedProof(env.ACCESS_CODE);
+    if (!sameText(req.headers.get("x-access") || "", want)) return json({ error: "locked", message: "Code d'accès requis." }, 401);
+  }
 
   const key = env.GEMINI_API_KEY;
   if (!key) return json({ error: "not_configured", message: "La clé Gemini n'est pas encore ajoutée dans Netlify." }, 503);
