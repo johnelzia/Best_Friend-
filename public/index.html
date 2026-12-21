@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2B45B8">
+<meta name="theme-color" content="#EAEDF6">
+<meta name="color-scheme" content="light">
 <meta name="description" content="Best friend : ton assistant personnel pour parler anglais avec tes propres mots.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -23,7 +24,7 @@
   --display:'Plus Jakarta Sans','Trebuchet MS',system-ui,sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
-@media (prefers-color-scheme: dark){
+@media not all{
   :root:not([data-theme="light"]){
     --bg:#0B1020; --surface:#151C33; --ink:#EEF2FF; --muted:#A3AECB; --line:#27304D; --soft:#1E2744;
     --accent:#7FA8FF; --on-accent:#0A122E;
@@ -232,7 +233,7 @@ nav.tabs button[aria-current="page"] svg{stroke-width:2.5}
 .sheet .big{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;font-variant-numeric:tabular-nums;color:var(--sec)}
 .empty{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:28px 18px}
 @media (prefers-reduced-motion:no-preference){.prog i{transition:width .4s ease}.bar{transition:stroke-dashoffset .6s ease}}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs button[aria-current="page"]{color:color-mix(in srgb,var(--tabc) 50%,#fff)} :root:not([data-theme="light"]) .daylabel{color:color-mix(in srgb,var(--sec) 55%,#fff)}}
+@media not all{:root:not([data-theme="light"]) nav.tabs button[aria-current="page"]{color:color-mix(in srgb,var(--tabc) 50%,#fff)} :root:not([data-theme="light"]) .daylabel{color:color-mix(in srgb,var(--sec) 55%,#fff)}}
 :root[data-theme="dark"] nav.tabs button[aria-current="page"]{color:color-mix(in srgb,var(--tabc) 50%,#fff)}
 :root[data-theme="dark"] .daylabel{color:color-mix(in srgb,var(--sec) 55%,#fff)}
 
@@ -779,13 +780,13 @@ function geminiSample(){
   const call=async(input,opts,asJson)=>{
     opts=opts||{};
     const messages=typeof input==="string"?[{role:"user",content:input}]:input;
-    const images=[]; for(const b of (opts.images||[])) images.push({mime:b.type||"image/jpeg",data:await blobB64(b)});
+    const images=[]; const imgList=Array.isArray(opts.images)?opts.images:(opts.images?[opts.images]:[]); for(const b of imgList) images.push({mime:b.type||"image/jpeg",data:await blobB64(b)});
     let res; try{ res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-access":accessProof},body:JSON.stringify({device:deviceId(),messages,images,json:!!asJson})}); }catch(e){ throw {code:"network"}; }
     let j=null; try{ j=await res.json(); }catch(e){}
     if(j&&typeof j.remaining==="number"){ aiLeft=j.remaining; if(typeof j.limit==="number") aiLimit=j.limit; }
     if(res.status===401){ try{ sessionStorage.removeItem("bf.gate"); }catch(e){} location.reload(); throw {code:"locked"}; }
     if(!res.ok){
-      const e=j&&j.error, code=e==="daily_limit"?"daily_limit":(res.status===429||res.status===503)?"rate_limited":(res.status===404?"not_deployed":"error");
+      const e=j&&j.error, code=e==="daily_limit"?"daily_limit":(e==="bad_image"||e==="too_long")?"image_rejected":(res.status===429||res.status===503)?"rate_limited":(res.status===404?"not_deployed":"error");
       if(code==="daily_limit") aiLeft=0;
       throw {code,message:(j&&j.message)||""};
     }
@@ -979,7 +980,7 @@ function renderAdd(){
     h("div",{class:"soon"},
       h("button",{class:"btn soft",type:"button",id:"pickfile",onclick:()=>fileIn.click()},"Fichier ou photo"),
       h("button",{class:"btn soft",type:"button",id:"pickcam",onclick:()=>camIn.click()},"Prendre une photo")),
-    h("p",{class:"muted small",style:"margin:0",text:"PDF, Word (.docx) et texte : lus sur ton appareil, avec une connexion la première fois. Photo : lue par Claude, donc seulement depuis claude.ai."}),
+    h("p",{class:"muted small",style:"margin:0",text:"PDF, Word (.docx) et texte : lus sur ton appareil, avec une connexion la première fois. Photo : lue par l\'IA (elle compte pour 1 dans tes corrections du jour). Sur le fichier ouvert dans Edge, elle ne marche pas."}),
     ui.el.importStatus,fileIn,camIn);
   ui.el.result=h("div",{id:"addresult"});
   $screen.append(soon,ui.el.result);
@@ -1062,7 +1063,7 @@ async function readPhoto(file,say){
   if(!sampleFn) throw {code:"no_ai"};
   const lim=await sampleFn.limits().catch(()=>null);
   if(!lim||!lim.images) throw {code:"no_images"};
-  say("Claude lit la photo, ça peut prendre une minute…");
+  say((HOSTED&&!(window.claude&&window.claude.use)?"L'IA":"Claude")+" lit la photo, ça peut prendre une minute…");
   const prompt=[
     "This image is a page, board, list or sign that a French-speaking student wants to learn English vocabulary from.",
     "Read the English text in it. Reply with ONLY a JSON array of up to 60 objects like {\"term\": \"tighten\", \"fr\": \"serrer\"}.",
@@ -1070,7 +1071,7 @@ async function readPhoto(file,say){
     "fr = its short meaning in French. If the image already gives the French, use it.",
     "If the image has no English text, reply with []."
   ].join("\n");
-  const arr=await sampleFn.json(prompt,{images:await shrink(file),modelTier:"default",cache:false});
+  const arr=await sampleFn.json(prompt,{images:[await shrink(file)],modelTier:"default",cache:false});
   const items=(Array.isArray(arr)?arr:[]).filter(x=>x&&typeof x.term==="string"&&tokens(x.term).length&&tokens(x.term).length<=5).slice(0,60)
     .map(x=>({term:x.term.trim(),fr:typeof x.fr==="string"?x.fr.trim():"",checked:true}));
   return items;
@@ -1078,7 +1079,7 @@ async function readPhoto(file,say){
 function importError(e){
   if(e&&e.msg) return e.msg;
   const c=e&&e.code;
-  if(["no_ai","no_images","not_declared","capability_disabled","capability_removed","images_unavailable"].includes(c)) return "Lire une photo demande Claude. Ouvre Best friend depuis claude.ai, pas depuis le fichier, pour utiliser cette fonction.";
+  if(["no_ai","no_images","not_declared","capability_disabled","capability_removed","images_unavailable"].includes(c)) return (HOSTED&&!(window.claude&&window.claude.use))?"L'IA n'est pas disponible pour l'instant. Réessaie dans un moment, ou colle le texte à la main.":"Lire une photo demande Claude. Ouvre Best friend depuis claude.ai, pas depuis le fichier, pour utiliser cette fonction.";
   if(c==="not_granted") return "Tu n'as pas autorisé Best friend à utiliser Claude. Tu peux changer ça dans le menu Permissions de la page.";
   if(c==="daily_limit") return DAILY_MSG;
   if(c==="rate_limited") return "Trop de demandes pour l'instant. Réessaie dans quelques minutes.";
@@ -1100,7 +1101,7 @@ async function importFile(file,inp){
     if((file.type||"").startsWith("image/")||["jpg","jpeg","png","webp","gif"].includes(ext)){
       items=await readPhoto(file,say);
       if(!items.length) throw {msg:"Je n'ai trouvé aucun texte anglais sur cette photo. Essaie avec une photo plus nette et bien éclairée."};
-      note="Mots lus sur la photo par Claude. Vérifie-les avant d'ajouter.";
+      note="Mots lus sur la photo par "+(HOSTED&&!(window.claude&&window.claude.use)?"l'IA":"Claude")+". Vérifie-les avant d'ajouter.";
     }else{
       let r;
       if(ext==="pdf") r=await readPdf(file,say);
