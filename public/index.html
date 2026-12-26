@@ -1553,19 +1553,31 @@ const NO_VOICE_OFFLINE="Tu n'as pas internet, et ton appareil n'a pas de voix an
 async function speak(t,onend){
   try{
     const ss=speechSynthesis;
-    await voicesReady();
-    const v=enVoice();
-    if(!v){ toast(isOffline()&&englishVoices().length?NO_VOICE_OFFLINE:NO_VOICE); return; }
-    if(ss.speaking||ss.pending) ss.cancel();
-    if(ss.paused) ss.resume();
-    const u=new SpeechSynthesisUtterance(t); ttsRef=u;
-    u.voice=v; u.lang=v.lang; u.rate=S.slow?.55:.85; u.volume=1;
-    let started=false;
-    u.onstart=()=>{ started=true; };
-    u.onend=()=>{ if(onend){ try{ onend(); }catch(e){} } };
-    u.onerror=e=>{ if(e&&(e.error==="canceled"||e.error==="interrupted")) return; started=true; toast("Le son n'a pas pu démarrer sur cet appareil."); };
-    setTimeout(()=>{ try{ ss.speak(u); }catch(e){ toast("Le son n'est pas disponible ici."); } },80);
-    setTimeout(()=>{ if(!started) toast("Aucun son : monte le volume de l'appareil, puis réessaie."); },2500);
+    /* On n'attend les voix que si elles ne sont pas déjà chargées : le son doit partir tout de suite après ton toucher, sinon certains téléphones le bloquent. */
+    if(!ttsVoices.length) await voicesReady();
+    const pref=enVoice();
+    if(!pref){ toast(isOffline()&&englishVoices().length?NO_VOICE_OFFLINE:NO_VOICE); return; }
+    /* Si la voix choisie (souvent une voix « en ligne ») ne démarre pas, on essaie une voix installée sur l'appareil, puis la voix anglaise par défaut. */
+    const locals=englishVoices().filter(v=>v.localService&&v!==pref);
+    const tries=[pref].concat(locals.slice(0,2),[null]);
+    const wasBusy=ss.speaking||ss.pending;
+    if(wasBusy) ss.cancel();
+    const attempt=k=>{
+      if(k>=tries.length){ toast("Aucun son : monte le volume de l'appareil, vérifie que le téléphone n'est pas en silencieux, puis réessaie. Si ça ne change rien, ferme l'appli et rouvre-la."); return; }
+      const v=tries[k], u=new SpeechSynthesisUtterance(t); ttsRef=u;
+      if(v){ u.voice=v; u.lang=v.lang; } else u.lang="en-US";
+      u.rate=S.slow?.55:.85; u.volume=1;
+      let started=false, dead=false;
+      const timer=setTimeout(()=>{ if(started) return; dead=true; try{ ss.cancel(); }catch(e){} setTimeout(()=>attempt(k+1),120); },k===0?2200:1800);
+      u.onstart=()=>{ started=true; clearTimeout(timer); };
+      u.onend=()=>{ clearTimeout(timer); started=true; if(!dead&&onend){ try{ onend(); }catch(e){} } };
+      u.onerror=e=>{
+        if(dead||(e&&(e.error==="canceled"||e.error==="interrupted"))) return;
+        clearTimeout(timer); dead=true; try{ ss.cancel(); }catch(x){} setTimeout(()=>attempt(k+1),120);
+      };
+      try{ if(ss.paused) ss.resume(); ss.speak(u); }catch(e){ clearTimeout(timer); dead=true; attempt(k+1); }
+    };
+    if(wasBusy) setTimeout(()=>attempt(0),80); else attempt(0);
   }catch(e){ toast("Le son n'est pas disponible ici."); }
 }
 
